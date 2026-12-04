@@ -14,28 +14,28 @@ Maintainer: Masud Rana
 | Wi-Fi | 2.4 GHz (MT7628) + 5 GHz 802.11ac (MT7612E, PCIe) |
 | WWAN  | USB LTE modem, 4G Cat.4 |
 | Eth   | 4x 10/100 Mbps (1x WAN/LAN + 3x LAN) |
-| MAC   | `bdinfo` partition @ 0xde00 |
 
-## Files
-```
-target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
-target/linux/ramips/image/mt76x8.mk.patch
-target/linux/ramips/base-files/etc/board.d/02_network.snippet
-apply.sh
-```
+## Contents
+- `patches/0001-ramips-mt76x8-add-support-for-Cudy-LT500E-v1.patch` —
+  device support for OpenWrt `main` (device tree, image recipe, LED and
+  network defaults).
+- `.github/workflows/build.yml` — builds the firmware with GitHub Actions and
+  publishes the images under **Releases**.
 
-## Build
+## Firmware images
+Prebuilt images are attached to each entry under **Releases**:
+- `openwrt-ramips-mt76x8-cudy_lt500e-v1-initramfs-kernel.bin`
+- `openwrt-ramips-mt76x8-cudy_lt500e-v1-squashfs-sysupgrade.bin`
+
+## Build from source
 ```sh
 git clone https://github.com/openwrt/openwrt.git
 cd openwrt
-sh /path/to/this-repo/apply.sh
+git am /path/to/patches/0001-ramips-mt76x8-add-support-for-Cudy-LT500E-v1.patch
 ./scripts/feeds update -a && ./scripts/feeds install -a
 make menuconfig    # MediaTek Ralink MIPS > MT76x8 > Cudy LT500E v1
 make -j$(nproc)
 ```
-Images in `bin/targets/ramips/mt76x8/`:
-- `openwrt-ramips-mt76x8-cudy_lt500e-v1-initramfs-kernel.bin`
-- `openwrt-ramips-mt76x8-cudy_lt500e-v1-squashfs-sysupgrade.bin`
 
 ## Installation
 

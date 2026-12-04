@@ -1,0 +1,344 @@
+From aca23fc848e6aebb07be8c6eee2327a674d92396 Mon Sep 17 00:00:00 2001
+From: Masud Rana <masudscloud@icloud.com>
+Date: Sat, 5 Dec 2026 04:09:05 +0600
+Subject: [PATCH] ramips: mt76x8: add support for Cudy LT500E v1
+
+The Cudy LT500E v1 is an indoor 4G/LTE router based on MediaTek MT7628AN.
+The stock firmware reports the board as "R42".
+
+Hardware:
+  SoC:   MediaTek MT7628AN
+  RAM:   128 MiB
+  Flash: 16 MiB SPI NOR
+  WiFi:  MT7628 2.4 GHz + MT7612E 5 GHz (PCIe)
+  WWAN:  USB LTE modem (4G Cat.4)
+  Eth:   4x 10/100 Mbps (1x WAN/LAN + 3x LAN)
+  LEDs:  status, internet, wifi 2.4 GHz, wifi 5 GHz, phone, lan, wan,
+         3x signal
+  Keys:  reset, wps
+
+Installation:
+  The stock firmware is a Cudy-customised OpenWrt which only accepts
+  signed images. Flash the Cudy-provided OpenWrt intermediate image from
+  the stock web UI first, then sysupgrade to OpenWrt.
+
+Recovery:
+  Serve the stock firmware as recovery.bin from a TFTP server at
+  192.168.88.1/24, hold the Reset button while powering on, and release
+  it after the transfer.
+
+The device support is based on the sources released by Cudy under the GPL.
+
+Signed-off-by: Masud Rana <masudscloud@icloud.com>
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Ra661zFTRaRmt6VYx9Yxfr
+---
+ .../ramips/dts/mt7628an_cudy_lt500e-v1.dts    | 237 ++++++++++++++++++
+ target/linux/ramips/image/mt76x8.mk           |  11 +
+ .../mt76x8/base-files/etc/board.d/01_leds     |   5 +
+ .../mt76x8/base-files/etc/board.d/02_network  |   7 +
+ 4 files changed, 260 insertions(+)
+ create mode 100644 target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
+
+diff --git a/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts b/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
+new file mode 100644
+index 0000000..1c519e2
+--- /dev/null
++++ b/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
+@@ -0,0 +1,237 @@
++// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
++
++#include "mt7628an.dtsi"
++
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/input/input.h>
++#include <dt-bindings/leds/common.h>
++
++/ {
++	compatible = "cudy,lt500e-v1", "mediatek,mt7628an-soc";
++	model = "Cudy LT500E v1";
++
++	aliases {
++		led-boot = &led_status;
++		led-running = &led_status;
++		led-failsafe = &led_status;
++		led-upgrade = &led_status;
++		label-mac-device = &ethernet;
++	};
++
++	chosen {
++		bootargs = "console=ttyS0,115200";
++	};
++
++	leds {
++		compatible = "gpio-leds";
++
++		led_status: status {
++			gpios = <&gpio 37 GPIO_ACTIVE_LOW>;
++			color = <LED_COLOR_ID_GREEN>;
++			function = LED_FUNCTION_STATUS;
++		};
++
++		internet {
++			gpios = <&gpio 39 GPIO_ACTIVE_LOW>;
++			color = <LED_COLOR_ID_GREEN>;
++			function = LED_FUNCTION_WAN_ONLINE;
++		};
++
++		wifi2g {
++			gpios = <&gpio 41 GPIO_ACTIVE_LOW>;
++			color = <LED_COLOR_ID_GREEN>;
++			function = LED_FUNCTION_WLAN_2GHZ;
++			linux,default-trigger = "phy0tpt";
++		};
++
++		wifi5g {
++			gpios = <&gpio 42 GPIO_ACTIVE_LOW>;
++			color = <LED_COLOR_ID_GREEN>;
++			function = LED_FUNCTION_WLAN_5GHZ;
++			linux,default-trigger = "phy1tpt";
++		};
++
++		phone {
++			gpios = <&gpio 43 GPIO_ACTIVE_LOW>;
++			label = "green:phone";
++		};
++
++		lan {
++			gpios = <&gpio 44 GPIO_ACTIVE_LOW>;
++			color = <LED_COLOR_ID_GREEN>;
++			function = LED_FUNCTION_LAN;
++		};
++
++		wan {
++			gpios = <&gpio 45 GPIO_ACTIVE_LOW>;
++			color = <LED_COLOR_ID_GREEN>;
++			function = LED_FUNCTION_WAN;
++		};
++
++		signal1 {
++			gpios = <&gpio 46 GPIO_ACTIVE_LOW>;
++			label = "green:signal1";
++		};
++
++		signal2 {
++			gpios = <&gpio 2 GPIO_ACTIVE_LOW>;
++			label = "green:signal2";
++		};
++
++		signal3 {
++			gpios = <&gpio 0 GPIO_ACTIVE_LOW>;
++			label = "green:signal3";
++		};
++	};
++
++	gpio-export {
++		compatible = "gpio-export";
++
++		usb4g {
++			gpio-export,name = "4g";
++			gpio-export,output = <0>;
++			gpios = <&gpio 3 GPIO_ACTIVE_HIGH>;
++		};
++	};
++
++	gpio-keys {
++		compatible = "gpio-keys";
++
++		reset {
++			label = "reset";
++			linux,code = <KEY_RESTART>;
++			gpios = <&gpio 11 GPIO_ACTIVE_LOW>;
++		};
++
++		wps {
++			label = "wps";
++			linux,code = <KEY_WPS_BUTTON>;
++			gpios = <&gpio 5 GPIO_ACTIVE_LOW>;
++		};
++	};
++};
++
++&state_default {
++	gpio {
++		groups = "refclk", "wled_an", "gpio", "spi cs1";
++		function = "gpio";
++	};
++};
++
++&pcie {
++	status = "okay";
++};
++
++&pcie0 {
++	wifi@0,0 {
++		compatible = "mediatek,mt76";
++		reg = <0x0000 0 0 0 0>;
++		nvmem-cells = <&eeprom_factory_8000>, <&macaddr_bdinfo_de00 2>;
++		nvmem-cell-names = "eeprom", "mac-address";
++		ieee80211-freq-limit = <5000000 6000000>;
++	};
++};
++
++&wmac {
++	status = "okay";
++
++	nvmem-cells = <&eeprom_factory_0>, <&macaddr_bdinfo_de00 0>;
++	nvmem-cell-names = "eeprom", "mac-address";
++};
++
++&ethernet {
++	nvmem-cells = <&macaddr_bdinfo_de00 0>;
++	nvmem-cell-names = "mac-address";
++};
++
++&ehci {
++	status = "okay";
++};
++
++&ohci {
++	status = "okay";
++};
++
++&spi0 {
++	status = "okay";
++
++	flash@0 {
++		compatible = "jedec,spi-nor";
++		reg = <0>;
++		spi-max-frequency = <40000000>;
++
++		partitions {
++			compatible = "fixed-partitions";
++			#address-cells = <1>;
++			#size-cells = <1>;
++
++			partition@0 {
++				label = "u-boot";
++				reg = <0x0 0x30000>;
++				read-only;
++			};
++
++			partition@30000 {
++				label = "u-boot-env";
++				reg = <0x30000 0x10000>;
++				read-only;
++			};
++
++			factory: partition@40000 {
++				label = "factory";
++				reg = <0x40000 0x10000>;
++				read-only;
++
++				nvmem-layout {
++					compatible = "fixed-layout";
++					#address-cells = <1>;
++					#size-cells = <1>;
++
++					eeprom_factory_0: eeprom@0 {
++						reg = <0x0 0x400>;
++					};
++
++					eeprom_factory_8000: eeprom@8000 {
++						reg = <0x8000 0x4da8>;
++					};
++				};
++			};
++
++			partition@fd0000 {
++				label = "debug";
++				reg = <0xfd0000 0x10000>;
++				read-only;
++			};
++
++			partition@fe0000 {
++				label = "backup";
++				reg = <0xfe0000 0x10000>;
++				read-only;
++			};
++
++			bdinfo: partition@ff0000 {
++				label = "bdinfo";
++				reg = <0xff0000 0x10000>;
++				read-only;
++
++				nvmem-layout {
++					compatible = "fixed-layout";
++					#address-cells = <1>;
++					#size-cells = <1>;
++
++					macaddr_bdinfo_de00: macaddr@de00 {
++						compatible = "mac-base";
++						reg = <0xde00 0x6>;
++						#nvmem-cell-cells = <1>;
++					};
++				};
++			};
++
++			partition@50000 {
++				compatible = "denx,uimage";
++				label = "firmware";
++				reg = <0x50000 0xf80000>;
++			};
++		};
++	};
++};
+diff --git a/target/linux/ramips/image/mt76x8.mk b/target/linux/ramips/image/mt76x8.mk
+index c5d68f1..59dd048 100644
+--- a/target/linux/ramips/image/mt76x8.mk
++++ b/target/linux/ramips/image/mt76x8.mk
+@@ -235,6 +235,17 @@ define Device/cudy_lt500-outdoor-v1
+ endef
+ TARGET_DEVICES += cudy_lt500-outdoor-v1
+ 
++define Device/cudy_lt500e-v1
++  IMAGE_SIZE := 15872k
++  DEVICE_VENDOR := Cudy
++  DEVICE_MODEL := LT500E
++  DEVICE_VARIANT := v1
++  DEVICE_PACKAGES := kmod-usb2 kmod-usb-ohci kmod-mt76x2 \
++	kmod-usb-net-cdc-ether kmod-usb-serial-option
++  SUPPORTED_DEVICES += cudy,lt500e
++endef
++TARGET_DEVICES += cudy_lt500e-v1
++
+ define Device/cudy_m1200-v1
+   IMAGE_SIZE := 15872k
+   DEVICE_VENDOR := Cudy
+diff --git a/target/linux/ramips/mt76x8/base-files/etc/board.d/01_leds b/target/linux/ramips/mt76x8/base-files/etc/board.d/01_leds
+index 461aa22..281737a 100644
+--- a/target/linux/ramips/mt76x8/base-files/etc/board.d/01_leds
++++ b/target/linux/ramips/mt76x8/base-files/etc/board.d/01_leds
+@@ -137,6 +137,11 @@ cudy,lt500-outdoor-v1)
+ 	ucidef_set_led_switch "lan" "lan" "green:lan" "switch0" "0x01"
+ 	ucidef_set_led_netdev "internet" "internet" "green:wan-online" "usb0"
+ 	;;
++cudy,lt500e-v1)
++	ucidef_set_led_switch "lan" "lan" "green:lan" "switch0" "0x07"
++	ucidef_set_led_switch "wan" "wan" "green:wan" "switch0" "0x08"
++	ucidef_set_led_netdev "internet" "internet" "green:wan-online" "usb0"
++	;;
+ cudy,re1200-outdoor-v1|\
+ mercusys,mb130-4g-v1|\
+ tplink,re200-v2|\
+diff --git a/target/linux/ramips/mt76x8/base-files/etc/board.d/02_network b/target/linux/ramips/mt76x8/base-files/etc/board.d/02_network
+index 8404b2a..46aa7ef 100644
+--- a/target/linux/ramips/mt76x8/base-files/etc/board.d/02_network
++++ b/target/linux/ramips/mt76x8/base-files/etc/board.d/02_network
+@@ -220,6 +220,13 @@ ramips_setup_interfaces()
+ 		uci add_list firewall.@zone[1].network='wwan'
+ 		uci add_list firewall.@zone[1].network='wwan6'
+ 		;;
++	cudy,lt500e-v1)
++		ucidef_add_switch "switch0" \
++			"2:lan:1" "1:lan:2" "0:lan:3" "3:wan" "6@eth0"
++		ucidef_set_interface "wwan" device "usb0" protocol "dhcp"
++		uci add_list firewall.@zone[1].network='wwan'
++		uci add_list firewall.@zone[1].network='wwan6'
++		;;
+ 	cudy,re1200-outdoor-v1|\
+ 	tplink,tl-mr3020-v3)
+ 		ucidef_add_switch "switch0" \
+-- 
+2.43.0
+
