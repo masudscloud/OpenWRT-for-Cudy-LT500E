@@ -1,4 +1,4 @@
-From aca23fc848e6aebb07be8c6eee2327a674d92396 Mon Sep 17 00:00:00 2001
+From 24c62c3f2275af828f9ed1cf598ea4aff87c2c22 Mon Sep 17 00:00:00 2001
 From: Masud Rana <masudscloud@icloud.com>
 Date: Sat, 5 Dec 2026 04:09:05 +0600
 Subject: [PATCH] ramips: mt76x8: add support for Cudy LT500E v1
@@ -29,6 +29,7 @@ Recovery:
 
 The device support is based on the sources released by Cudy under the GPL.
 
+Tested-by: Insperia <mail@insperia.com.bd>
 Signed-off-by: Masud Rana <masudscloud@icloud.com>
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Ra661zFTRaRmt6VYx9Yxfr
