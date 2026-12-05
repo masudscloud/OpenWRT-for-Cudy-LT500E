@@ -1,4 +1,4 @@
-From 24c62c3f2275af828f9ed1cf598ea4aff87c2c22 Mon Sep 17 00:00:00 2001
+From 16a6e41aec26655aebbd25adceb950e5feba85ba Mon Sep 17 00:00:00 2001
 From: Masud Rana <masudscloud@icloud.com>
 Date: Sat, 5 Dec 2026 04:09:05 +0600
 Subject: [PATCH] ramips: mt76x8: add support for Cudy LT500E v1
@@ -34,19 +34,19 @@ Signed-off-by: Masud Rana <masudscloud@icloud.com>
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Ra661zFTRaRmt6VYx9Yxfr
 ---
- .../ramips/dts/mt7628an_cudy_lt500e-v1.dts    | 237 ++++++++++++++++++
+ .../ramips/dts/mt7628an_cudy_lt500e-v1.dts    | 244 ++++++++++++++++++
  target/linux/ramips/image/mt76x8.mk           |  11 +
  .../mt76x8/base-files/etc/board.d/01_leds     |   5 +
  .../mt76x8/base-files/etc/board.d/02_network  |   7 +
- 4 files changed, 260 insertions(+)
+ 4 files changed, 267 insertions(+)
  create mode 100644 target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
 
 diff --git a/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts b/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
 new file mode 100644
-index 0000000..1c519e2
+index 0000000..e485f83
 --- /dev/null
 +++ b/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
-@@ -0,0 +1,237 @@
+@@ -0,0 +1,244 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
 +
 +#include "mt7628an.dtsi"
@@ -102,7 +102,8 @@ index 0000000..1c519e2
 +
 +		phone {
 +			gpios = <&gpio 43 GPIO_ACTIVE_LOW>;
-+			label = "green:phone";
++			color = <LED_COLOR_ID_GREEN>;
++			function = "phone";
 +		};
 +
 +		lan {
@@ -119,17 +120,23 @@ index 0000000..1c519e2
 +
 +		signal1 {
 +			gpios = <&gpio 46 GPIO_ACTIVE_LOW>;
-+			label = "green:signal1";
++			color = <LED_COLOR_ID_GREEN>;
++			function = "rssi";
++			function-enumerator = <1>;
 +		};
 +
 +		signal2 {
 +			gpios = <&gpio 2 GPIO_ACTIVE_LOW>;
-+			label = "green:signal2";
++			color = <LED_COLOR_ID_GREEN>;
++			function = "rssi";
++			function-enumerator = <2>;
 +		};
 +
 +		signal3 {
 +			gpios = <&gpio 0 GPIO_ACTIVE_LOW>;
-+			label = "green:signal3";
++			color = <LED_COLOR_ID_GREEN>;
++			function = "rssi";
++			function-enumerator = <3>;
 +		};
 +	};
 +
