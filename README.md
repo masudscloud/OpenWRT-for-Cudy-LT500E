@@ -3,8 +3,6 @@
 OpenWrt device support for the Cudy LT500E v1 (board R42), based on Cudy's GPL
 release `GPL_cudy_openwrt_MT7628_MT7621_20250724`.
 
-Maintainer: Masud Rana
-
 ## Hardware
 | | |
 |---|---|
@@ -39,8 +37,8 @@ make -j$(nproc)
 
 ## Installation
 
-### Web UI (Cudy intermediate firmware)
-1. In the stock web UI, flash the Cudy OpenWrt intermediate firmware for the LT500E.
+### Web UI (Cudy intermediate firmware) | Simple
+1. In the stock web UI, flash the Cudy OpenWrt intermediate firmware for the LT500E (if you have).
 2. After reboot, flash `...squashfs-sysupgrade.bin` from the intermediate firmware's web UI.
 
 ### Serial console (U-Boot TFTP)
