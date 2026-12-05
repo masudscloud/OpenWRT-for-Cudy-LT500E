@@ -1,6 +1,6 @@
-From 16a6e41aec26655aebbd25adceb950e5feba85ba Mon Sep 17 00:00:00 2001
-From: Masud Rana <masudscloud@icloud.com>
-Date: Sat, 5 Dec 2026 04:09:05 +0600
+From 6d36f9c1d48ff39b84af4c917d153ca43c5d8cbd Mon Sep 17 00:00:00 2001
+From: Masud Rana <masudscloud@gmail.com>
+Date: Sat, 5 Dec 2026 19:52:17 +0600
 Subject: [PATCH] ramips: mt76x8: add support for Cudy LT500E v1
 
 The Cudy LT500E v1 is an indoor 4G/LTE router based on MediaTek MT7628AN.
@@ -30,7 +30,7 @@ Recovery:
 The device support is based on the sources released by Cudy under the GPL.
 
 Tested-by: Insperia <mail@insperia.com.bd>
-Signed-off-by: Masud Rana <masudscloud@icloud.com>
+Signed-off-by: Masud Rana <masudscloud@gmail.com>
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Ra661zFTRaRmt6VYx9Yxfr
 ---
