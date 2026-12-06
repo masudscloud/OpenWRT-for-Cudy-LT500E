@@ -1,4 +1,4 @@
-From efa44a8f709a7a7d24dc8c6272d70f1fb93437bc Mon Sep 17 00:00:00 2001
+From 3a222cf54f70903b70e97afa7086c643ba83eff3 Mon Sep 17 00:00:00 2001
 From: Masud Rana <masudscloud@gmail.com>
 Date: Sat, 5 Dec 2026 19:52:17 +0600
 Subject: [PATCH] ramips: mt76x8: add support for Cudy LT500E v1
@@ -13,7 +13,7 @@ Hardware:
   WiFi:  MT7628 2.4 GHz + MT7613BE 5 GHz (PCIe)
   WWAN:  Quectel EC200A 4G/LTE Cat.4 modem (USB, ECM)
   Eth:   4x 10/100 Mbps (1x WAN/LAN + 3x LAN)
-  LEDs:  status, internet, wifi 2.4 GHz, wifi 5 GHz, phone, lan, wan,
+  LEDs:  status, internet, wifi 2.4 GHz, wifi 5 GHz, wps, lan, wan,
          3x signal
   Keys:  reset, wps
   UART:  3.3 V, 115200 8N1
@@ -49,7 +49,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts b/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
 new file mode 100644
-index 0000000..2f1bb85
+index 0000000..7619573
 --- /dev/null
 +++ b/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
 @@ -0,0 +1,245 @@
@@ -106,10 +106,10 @@ index 0000000..2f1bb85
 +			linux,default-trigger = "phy1tpt";
 +		};
 +
-+		phone {
++		wps {
 +			gpios = <&gpio 43 GPIO_ACTIVE_LOW>;
 +			color = <LED_COLOR_ID_GREEN>;
-+			function = "phone";
++			function = LED_FUNCTION_WPS;
 +		};
 +
 +		lan {
@@ -322,7 +322,7 @@ index c5d68f1..5a35993 100644
    IMAGE_SIZE := 15872k
    DEVICE_VENDOR := Cudy
 diff --git a/target/linux/ramips/mt76x8/base-files/etc/board.d/01_leds b/target/linux/ramips/mt76x8/base-files/etc/board.d/01_leds
-index 461aa22..281737a 100644
+index 461aa22..6281d1e 100644
 --- a/target/linux/ramips/mt76x8/base-files/etc/board.d/01_leds
 +++ b/target/linux/ramips/mt76x8/base-files/etc/board.d/01_leds
 @@ -137,6 +137,11 @@ cudy,lt500-outdoor-v1)
@@ -330,15 +330,15 @@ index 461aa22..281737a 100644
  	ucidef_set_led_netdev "internet" "internet" "green:wan-online" "usb0"
  	;;
 +cudy,lt500e-v1)
-+	ucidef_set_led_switch "lan" "lan" "green:lan" "switch0" "0x07"
-+	ucidef_set_led_switch "wan" "wan" "green:wan" "switch0" "0x08"
++	ucidef_set_led_switch "lan" "lan" "green:lan" "switch0" "0x0e"
++	ucidef_set_led_switch "wan" "wan" "green:wan" "switch0" "0x01"
 +	ucidef_set_led_netdev "internet" "internet" "green:wan-online" "usb0"
 +	;;
  cudy,re1200-outdoor-v1|\
  mercusys,mb130-4g-v1|\
  tplink,re200-v2|\
 diff --git a/target/linux/ramips/mt76x8/base-files/etc/board.d/02_network b/target/linux/ramips/mt76x8/base-files/etc/board.d/02_network
-index 8404b2a..46aa7ef 100644
+index 8404b2a..fdc5210 100644
 --- a/target/linux/ramips/mt76x8/base-files/etc/board.d/02_network
 +++ b/target/linux/ramips/mt76x8/base-files/etc/board.d/02_network
 @@ -220,6 +220,13 @@ ramips_setup_interfaces()
@@ -347,7 +347,7 @@ index 8404b2a..46aa7ef 100644
  		;;
 +	cudy,lt500e-v1)
 +		ucidef_add_switch "switch0" \
-+			"2:lan:1" "1:lan:2" "0:lan:3" "3:wan" "6@eth0"
++			"3:lan:1" "2:lan:2" "1:lan:3" "0:wan" "6@eth0"
 +		ucidef_set_interface "wwan" device "usb0" protocol "dhcp"
 +		uci add_list firewall.@zone[1].network='wwan'
 +		uci add_list firewall.@zone[1].network='wwan6'
