@@ -1,4 +1,4 @@
-From 54c1ecc5617024f0185214dbc3cfcefa7fd22ec7 Mon Sep 17 00:00:00 2001
+From efa44a8f709a7a7d24dc8c6272d70f1fb93437bc Mon Sep 17 00:00:00 2001
 From: Masud Rana <masudscloud@gmail.com>
 Date: Sat, 5 Dec 2026 19:52:17 +0600
 Subject: [PATCH] ramips: mt76x8: add support for Cudy LT500E v1
@@ -8,10 +8,10 @@ The stock firmware reports the board as "R42".
 
 Hardware:
   SoC:   MediaTek MT7628AN
-  RAM:   128 MiB
+  RAM:   128 MiB DDR2
   Flash: 16 MiB SPI NOR
-  WiFi:  MT7628 2.4 GHz + MT7612E 5 GHz (PCIe)
-  WWAN:  USB LTE modem (4G Cat.4)
+  WiFi:  MT7628 2.4 GHz + MT7613BE 5 GHz (PCIe)
+  WWAN:  Quectel EC200A 4G/LTE Cat.4 modem (USB, ECM)
   Eth:   4x 10/100 Mbps (1x WAN/LAN + 3x LAN)
   LEDs:  status, internet, wifi 2.4 GHz, wifi 5 GHz, phone, lan, wan,
          3x signal
@@ -299,7 +299,7 @@ index 0000000..2f1bb85
 +	};
 +};
 diff --git a/target/linux/ramips/image/mt76x8.mk b/target/linux/ramips/image/mt76x8.mk
-index c5d68f1..b8934cf 100644
+index c5d68f1..5a35993 100644
 --- a/target/linux/ramips/image/mt76x8.mk
 +++ b/target/linux/ramips/image/mt76x8.mk
 @@ -235,6 +235,18 @@ define Device/cudy_lt500-outdoor-v1
@@ -311,8 +311,8 @@ index c5d68f1..b8934cf 100644
 +  DEVICE_VENDOR := Cudy
 +  DEVICE_MODEL := LT500E
 +  DEVICE_VARIANT := v1
-+  DEVICE_PACKAGES := kmod-usb2 kmod-usb-ohci kmod-mt76x2 \
-+	kmod-usb-net-cdc-ether kmod-usb-serial-option
++  DEVICE_PACKAGES := kmod-mt7615e kmod-mt7663-firmware-ap kmod-usb2 \
++	kmod-usb-ohci kmod-usb-net-cdc-ether kmod-usb-serial-option
 +  UIMAGE_NAME := R42
 +  SUPPORTED_DEVICES += R42
 +endef

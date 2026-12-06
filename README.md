@@ -7,10 +7,10 @@ release `GPL_cudy_openwrt_MT7628_MT7621_20250724`.
 | | |
 |---|---|
 | SoC   | MediaTek MT7628AN |
-| RAM   | 128 MiB DDR3 |
+| RAM   | 128 MiB DDR2 |
 | Flash | 16 MiB SPI-NOR |
-| Wi-Fi | 2.4 GHz (MT7628) + 5 GHz 802.11ac (MT7612E, PCIe) |
-| WWAN  | USB LTE modem, 4G Cat.4 |
+| Wi-Fi | 2.4 GHz (MT7628) + 5 GHz 802.11ac (MT7613BE, PCIe) |
+| WWAN  | Quectel EC200A 4G/LTE Cat.4 (USB) |
 | Eth   | 4x 10/100 Mbps (1x WAN/LAN + 3x LAN) |
 
 ## Contents
