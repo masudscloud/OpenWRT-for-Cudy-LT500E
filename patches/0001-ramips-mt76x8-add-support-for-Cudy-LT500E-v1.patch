@@ -1,4 +1,4 @@
-From 6d36f9c1d48ff39b84af4c917d153ca43c5d8cbd Mon Sep 17 00:00:00 2001
+From 54c1ecc5617024f0185214dbc3cfcefa7fd22ec7 Mon Sep 17 00:00:00 2001
 From: Masud Rana <masudscloud@gmail.com>
 Date: Sat, 5 Dec 2026 19:52:17 +0600
 Subject: [PATCH] ramips: mt76x8: add support for Cudy LT500E v1
@@ -16,6 +16,13 @@ Hardware:
   LEDs:  status, internet, wifi 2.4 GHz, wifi 5 GHz, phone, lan, wan,
          3x signal
   Keys:  reset, wps
+  UART:  3.3 V, 115200 8N1
+  Power: 12 VDC, 1 A (barrel jack)
+
+MAC addresses:
+  LAN/WAN: bdinfo 0xde00
+  2.4 GHz: bdinfo 0xde00
+  5 GHz:   bdinfo 0xde00 + 2
 
 Installation:
   The stock firmware is a Cudy-customised OpenWrt which only accepts
@@ -32,21 +39,20 @@ The device support is based on the sources released by Cudy under the GPL.
 Tested-by: Insperia <mail@insperia.com.bd>
 Signed-off-by: Masud Rana <masudscloud@gmail.com>
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01Ra661zFTRaRmt6VYx9Yxfr
 ---
- .../ramips/dts/mt7628an_cudy_lt500e-v1.dts    | 244 ++++++++++++++++++
- target/linux/ramips/image/mt76x8.mk           |  11 +
+ .../ramips/dts/mt7628an_cudy_lt500e-v1.dts    | 245 ++++++++++++++++++
+ target/linux/ramips/image/mt76x8.mk           |  12 +
  .../mt76x8/base-files/etc/board.d/01_leds     |   5 +
  .../mt76x8/base-files/etc/board.d/02_network  |   7 +
- 4 files changed, 267 insertions(+)
+ 4 files changed, 269 insertions(+)
  create mode 100644 target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
 
 diff --git a/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts b/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
 new file mode 100644
-index 0000000..e485f83
+index 0000000..2f1bb85
 --- /dev/null
 +++ b/target/linux/ramips/dts/mt7628an_cudy_lt500e-v1.dts
-@@ -0,0 +1,244 @@
+@@ -0,0 +1,245 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
 +
 +#include "mt7628an.dtsi"
@@ -169,7 +175,8 @@ index 0000000..e485f83
 +
 +&state_default {
 +	gpio {
-+		groups = "refclk", "wled_an", "gpio", "spi cs1";
++		groups = "i2s", "i2c", "gpio", "refclk", "p4led_an", "p2led_an",
++			 "p1led_an", "p0led_an", "wled_an", "uart1";
 +		function = "gpio";
 +	};
 +};
@@ -253,6 +260,12 @@ index 0000000..e485f83
 +				};
 +			};
 +
++			partition@50000 {
++				compatible = "denx,uimage";
++				label = "firmware";
++				reg = <0x50000 0xf80000>;
++			};
++
 +			partition@fd0000 {
 +				label = "debug";
 +				reg = <0xfd0000 0x10000>;
@@ -282,20 +295,14 @@ index 0000000..e485f83
 +					};
 +				};
 +			};
-+
-+			partition@50000 {
-+				compatible = "denx,uimage";
-+				label = "firmware";
-+				reg = <0x50000 0xf80000>;
-+			};
 +		};
 +	};
 +};
 diff --git a/target/linux/ramips/image/mt76x8.mk b/target/linux/ramips/image/mt76x8.mk
-index c5d68f1..59dd048 100644
+index c5d68f1..b8934cf 100644
 --- a/target/linux/ramips/image/mt76x8.mk
 +++ b/target/linux/ramips/image/mt76x8.mk
-@@ -235,6 +235,17 @@ define Device/cudy_lt500-outdoor-v1
+@@ -235,6 +235,18 @@ define Device/cudy_lt500-outdoor-v1
  endef
  TARGET_DEVICES += cudy_lt500-outdoor-v1
  
@@ -306,7 +313,8 @@ index c5d68f1..59dd048 100644
 +  DEVICE_VARIANT := v1
 +  DEVICE_PACKAGES := kmod-usb2 kmod-usb-ohci kmod-mt76x2 \
 +	kmod-usb-net-cdc-ether kmod-usb-serial-option
-+  SUPPORTED_DEVICES += cudy,lt500e
++  UIMAGE_NAME := R42
++  SUPPORTED_DEVICES += R42
 +endef
 +TARGET_DEVICES += cudy_lt500e-v1
 +
